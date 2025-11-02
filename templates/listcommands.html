@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block extra_style %}
+<style>
+  #commandes-table tbody {
+    max-height: 400px;
+    overflow-y: auto;
+    display: block;
+  }
+  #commandes-table thead,
+  #commandes-table tbody tr {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <!-- Header -->
+  <div class="flex justify-between items-center mb-6">
+    <h2 class="text-3xl font-bold text-gray-800">Liste des Commandes</h2>
+  </div>
+
+  <!-- Table -->
+  <div class="bg-white shadow-md rounded-lg p-6 overflow-x-auto">
+    <table id="commandes-table" class="min-w-full divide-y divide-gray-200 text-gray-700">
+      <thead class="bg-indigo-600 text-white">
+        <tr>
+          <th class="px-4 py-3 text-left text-sm font-semibold">ID</th>
+          <th class="px-4 py-3 text-left text-sm font-semibold">Fournisseur</th>
+          <th class="px-4 py-3 text-left text-sm font-semibold">Date de Commande</th>
+          <th class="px-4 py-3 text-left text-sm font-semibold">Statut</th>
+          <th class="px-4 py-3 text-left text-sm font-semibold">Prix Total</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-200">
+        {% for commande in commands %}
+        <!-- Ligne principale de la commande -->
+        <tr class="hover:bg-indigo-50 transition duration-200 font-semibold text-gray-900">
+          <td class="px-4 py-3">{{ commande.id }}</td>
+          <td class="px-4 py-3">
+            {% if commande.fournisseur %}
+              {{ commande.fournisseur.nom }}
+            {% else %}
+              <span class="text-gray-400 italic">Aucun</span>
+            {% endif %}
+          </td>
+          <td class="px-4 py-3">{{ commande.dateCommande }}</td>
+          <td class="px-4 py-3">
+            {% if commande.etatCommande == "en_cours" %}
+              <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">En cours</span>
+            {% elif commande.etatCommande == "complete" %}
+              <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">Complétée</span>
+            {% elif commande.etatCommande == "annule" %}
+              <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">Annulée</span>
+            {% else %}
+              <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-200 text-gray-800">Inconnu</span>
+            {% endif %}
+          </td>
+          <td class="px-4 py-3">
+            {% if commande.prix %}
+              {{ commande.prix }} €
+            {% else %}
+              <span class="text-gray-400">-</span>
+            {% endif %}
+          </td>
+        </tr>
+
+        <!-- Lignes des articles de cette commande -->
+        {% for ac in commande.articlecommande_set.all %}
+        <tr class="bg-gray-50 text-sm text-gray-600">
+          <td class="px-4 py-2"></td>
+          <td class="px-4 py-2" colspan="2">→ Article: {{ ac.article.nom }}</td>
+          <td class="px-4 py-2">Quantité: {{ ac.quantite }}</td>
+          <td class="px-4 py-2">Prix unitaire: {{ ac.prix_unitaire }} €</td>
+        </tr>
+        {% endfor %}
+        {% empty %}
+        <tr>
+          <td colspan="5" class="text-center text-gray-500 py-4">Aucune commande disponible.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

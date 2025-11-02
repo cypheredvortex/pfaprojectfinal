@@ -1,0 +1,707 @@
+{% extends 'base.html' %}
+
+{% block title %}Gérer les Stocks{% endblock %}
+
+{% block extra_style %}
+  <style>
+   :root {
+  --color-primary: #2563EB; /* blue-600 */
+  --color-primary-light: #3B82F6; /* blue-500 */
+  --color-gray-light: #F9FAFB; /* gray-50 */
+  --color-gray-dark: #374151; /* gray-700 */
+  --color-gray-medium: #6B7280; /* gray-500 */
+  --color-success: #22C55E; /* green-500 */
+  --color-warning: #F97316; /* orange-500 */
+  --color-shadow: rgba(0,0,0,0.08);
+  --border-radius: 1rem;
+  --transition-speed: 300ms;
+}
+
+main {
+  font-family: 'Inter', sans-serif;
+  background: var(--color-gray-light);
+  color: var(--color-gray-dark);
+}
+
+/* Card base style */
+.card {
+  background: white;
+  border-radius: var(--border-radius);
+  box-shadow: 0 1.5rem 3rem var(--color-shadow);
+  padding: 1.5rem;
+  transition: box-shadow var(--transition-speed) ease, transform var(--transition-speed) ease;
+  will-change: transform, box-shadow;
+}
+.card:hover, .card:focus-within {
+  box-shadow: 0 2.5rem 4rem rgba(37, 99, 235, 0.25);
+  transform: translateY(-4px);
+  outline: none;
+}
+
+/* Smooth heading */
+h3 {
+  font-weight: 700;
+  color: var(--color-gray-dark);
+  margin-bottom: 1rem;
+  font-size: 1.25rem;
+  user-select: none;
+}
+
+/* Metric numbers */
+.metric-number {
+  font-weight: 800;
+  font-size: 2.25rem;
+  color: var(--color-primary);
+  letter-spacing: -0.02em;
+}
+
+/* Smaller text */
+.metric-desc {
+  color: var(--color-gray-medium);
+  font-size: 0.875rem;
+  margin-top: 0.25rem;
+}
+
+/* Grids spacing */
+.grid-gap-lg {
+  gap: 2rem;
+}
+
+/* Table styles */
+table {
+  border-collapse: separate;
+  border-spacing: 0 0.5rem;
+  width: 100%;
+  font-size: 0.875rem;
+}
+thead tr {
+  border-bottom: 2px solid var(--color-gray-light);
+  color: var(--color-gray-medium);
+  text-transform: uppercase;
+  font-weight: 600;
+}
+tbody tr {
+  background: white;
+  border-radius: var(--border-radius);
+  box-shadow: 0 0 0 1px var(--color-gray-light);
+  transition: background-color var(--transition-speed), box-shadow var(--transition-speed);
+}
+tbody tr:hover {
+  background: var(--color-primary-light);
+  color: white;
+  cursor: pointer;
+  box-shadow: 0 0 10px var(--color-primary);
+}
+tbody tr:focus-within {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Scroll fade effect for overflow */
+main.overflow-auto {
+  position: relative;
+  mask-image: linear-gradient(to bottom, transparent, black 10%, black 90%, transparent);
+}
+
+/* Chart card animations */
+.chart-container {
+  animation: fadeInUp 0.6s ease forwards;
+  opacity: 0;
+  transform: translateY(10px);
+}
+.chart-container:nth-child(1) { animation-delay: 0.1s; }
+.chart-container:nth-child(2) { animation-delay: 0.3s; }
+.chart-container:nth-child(3) { animation-delay: 0.5s; }
+.chart-container:nth-child(4) { animation-delay: 0.7s; }
+
+@keyframes fadeInUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+  </style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Main Content -->
+<main class="flex-1 p-10 space-y-14 overflow-auto bg-gradient-to-br from-gray-50 via-white to-gray-100">
+  <!-- Summary Cards -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+  <!-- ARTICLES -->
+  <div class="bg-white border border-blue-200 rounded-3xl shadow-md p-6 transform transition-all duration-300 hover:scale-105 hover:shadow-xl active:scale-95 cursor-pointer group h-48 flex flex-col items-center justify-center text-center">
+    <i class="fas fa-boxes text-blue-500 text-3xl mb-2 transition-transform duration-300 group-hover:scale-125 group-hover:-rotate-3"></i>
+    <h3 class="text-sm font-bold text-blue-800 uppercase tracking-widest">Articles</h3>
+    <div class="text-4xl font-extrabold text-blue-600 mt-1">{{ total_articles }}</div>
+    <p class="text-xs text-blue-500 mt-1 tracking-wide">Total Articles</p>
+  </div>
+
+  <!-- STOCK -->
+  <div class="bg-white border border-green-200 rounded-3xl shadow-md p-6 transform transition-all duration-300 hover:scale-105 hover:shadow-xl active:scale-95 cursor-pointer group h-48 flex flex-col items-center justify-center text-center">
+    <i class="fas fa-warehouse text-green-500 text-3xl mb-2 transition-transform duration-300 group-hover:rotate-6"></i>
+    <h3 class="text-sm font-bold text-green-800 uppercase tracking-widest">Stock</h3>
+    <div class="text-4xl font-extrabold text-green-600 mt-1">{{ total_stock }}</div>
+    <p class="text-xs text-green-500 mt-1 tracking-wide">Total Quantity</p>
+  </div>
+
+  <!-- STOCK MOVEMENTS -->
+  <div class="bg-white border border-yellow-200 rounded-3xl shadow-md p-6 transform transition-all duration-300 hover:scale-105 hover:shadow-xl active:scale-95 cursor-pointer group h-48 flex flex-col items-center justify-center text-center">
+    <i class="fas fa-exchange-alt text-yellow-500 text-3xl mb-2 transition-transform duration-300 group-hover:-rotate-6"></i>
+    <h3 class="text-sm font-bold text-yellow-800 uppercase tracking-widest">Movements</h3>
+    <div class="text-4xl font-extrabold text-yellow-600 mt-1">{{ stock_entries.count }} entries</div>
+    <div class="text-4xl font-extrabold text-yellow-600 mt-1">{{ stock_exits.count }} exits</div>
+    <p class="text-xs text-yellow-500 mt-1 tracking-wide">Entries (30 days)</p>
+  </div>
+
+  <!-- REVENUE -->
+  <div class="bg-white border border-purple-200 rounded-3xl shadow-md p-6 transform transition-all duration-300 hover:scale-105 hover:shadow-xl active:scale-95 cursor-pointer group h-48 flex flex-col items-center justify-center text-center">
+    <i class="fas fa-euro-sign text-purple-500 text-3xl mb-2 transition-transform duration-300 group-hover:scale-110"></i>
+    <h3 class="text-sm font-bold text-purple-800 uppercase tracking-widest">Revenue</h3>
+    <div class="text-4xl font-extrabold text-purple-600 mt-1">{{ financial_metrics.total_revenue|floatformat:2 }}€</div>
+    <p class="text-xs text-purple-500 mt-1 tracking-wide">Last 30 Days</p>
+  </div>
+
+  <!-- AVG ORDER VALUE -->
+  {% comment %} <div class="bg-white border border-cyan-200 rounded-3xl shadow-md p-6 transform transition-all duration-300 hover:scale-105 hover:shadow-xl active:scale-95 cursor-pointer group h-48 flex flex-col items-center justify-center text-center md:col-span-2 lg:col-span-1">
+    <i class="fas fa-receipt text-cyan-500 text-3xl mb-2 transition-transform duration-300 group-hover:rotate-3"></i>
+    <h3 class="text-sm font-bold text-cyan-800 uppercase tracking-widest">Avg Order</h3>
+    <div class="text-4xl font-extrabold text-cyan-600 mt-1">{{ financial_metrics.avg_order_value|floatformat:2 }}€</div>
+    <p class="text-xs text-cyan-500 mt-1 tracking-wide">Per Transaction</p>
+  </div> {% endcomment %}
+</div>
+<!-- Charts -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 px-4 py-6">
+
+  <div class="bg-white border border-indigo-200 rounded-3xl shadow-md p-8 hover:shadow-xl transition-shadow duration-300 transform hover:scale-105 active:scale-95 cursor-pointer">
+  <div class="flex justify-between items-center mb-6">
+    <h3 class="text-xl font-semibold text-indigo-800 flex items-center gap-3">
+      <span class="transition-transform duration-300 hover:rotate-12">📊</span> Stock Movements
+    </h3>
+    <select id="stockTrendRange" class="border border-indigo-300 text-sm rounded-lg p-2 focus:ring-indigo-500 focus:border-indigo-500">
+      <option value="7">7 days</option>
+      <option value="14">14 days</option>
+      <option value="30" selected>30 days</option>
+      <option value="90">90 days</option>
+      <option value="365">1 year</option>
+    </select>
+  </div>
+  <canvas id="stockTrendChart" class="w-full h-72 rounded-lg" height="400"></canvas>
+</div>
+
+  <div class="bg-white border border-indigo-200 rounded-3xl shadow-md p-8 hover:shadow-xl transition-shadow duration-300 transform hover:scale-105 active:scale-95 cursor-pointer flex flex-col">
+    <h3 class="text-xl font-semibold mb-6 text-indigo-800 flex items-center gap-3">
+      <span class="transition-transform duration-300 hover:rotate-12">🔥</span> Top Articles
+    </h3>
+    <canvas id="topArticlesChart" class="w-full h-72 rounded-lg" height="400"></canvas>
+  </div>
+
+  <div class="bg-white border border-indigo-200 rounded-3xl shadow-md p-8 hover:shadow-xl transition-shadow duration-300 transform hover:scale-105 active:scale-95 cursor-pointer flex flex-col">
+    <h3 class="text-xl font-semibold mb-6 text-indigo-800 flex items-center gap-3">
+      <span class="transition-transform duration-300 hover:rotate-12">📦</span> Category Distribution
+    </h3>
+    <canvas id="categoryChart" class="w-full h-72 rounded-lg" height="400"></canvas>
+  </div>
+
+  <div class="bg-white border border-indigo-200 rounded-3xl shadow-md p-8 hover:shadow-xl transition-shadow duration-300 transform hover:scale-105 active:scale-95 cursor-pointer flex flex-col">
+    <h3 class="text-xl font-semibold mb-6 text-indigo-800 flex items-center gap-3">
+      <span class="transition-transform duration-300 hover:rotate-12">🏭</span> Supplier Performance
+    </h3>
+    <canvas id="supplierChart" class="w-full h-72 rounded-lg" height="400"></canvas>
+  </div>
+
+</div>
+
+
+
+
+  <!-- Metrics Grids -->
+ <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+
+  <!-- Stock Health -->
+  <div class="bg-white border border-indigo-200 rounded-3xl p-8 shadow-md hover:shadow-xl transition-shadow duration-300 transform hover:scale-105 active:scale-95 cursor-pointer">
+    <h3 class="text-2xl font-semibold mb-6 flex items-center gap-3 text-indigo-800">
+      <span class="transition-transform duration-300 group-hover:rotate-12">📦</span> Stock Health
+    </h3>
+    <div class="grid grid-cols-2 gap-8">
+      <div class="space-y-1 flex flex-col items-center justify-center text-center p-4 rounded-xl hover:bg-indigo-50 transition-colors duration-300">
+        <p class="text-sm text-indigo-500 uppercase tracking-widest">Turnover Rate</p>
+        <p class="text-2xl font-bold text-indigo-600">{{ stock_metrics.turnover_rate|floatformat:2 }}</p>
+      </div>
+      <div class="space-y-1 flex flex-col items-center justify-center text-center p-4 rounded-xl hover:bg-red-50 transition-colors duration-300">
+        <p class="text-sm text-red-500 uppercase tracking-widest">Out of Stock</p>
+        <p class="text-2xl font-bold text-red-600">{{ stock_metrics.out_of_stock_count }}</p>
+      </div>
+      <div class="space-y-1 flex flex-col items-center justify-center text-center p-4 rounded-xl hover:bg-yellow-50 transition-colors duration-300">
+        <p class="text-sm text-yellow-600 uppercase tracking-widest">Restock Time</p>
+        <p class="text-2xl font-bold text-yellow-700">{{ stock_metrics.avg_restock_time }} days</p>
+      </div>
+      <div class="space-y-1 flex flex-col items-center justify-center text-center p-4 rounded-xl hover:bg-green-50 transition-colors duration-300">
+        <p class="text-sm text-green-600 uppercase tracking-widest">Stock Value</p>
+        <p class="text-2xl font-bold text-green-700">{{ stock_metrics.total_value|floatformat:2 }}€</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Performance Indicators -->
+  <div class="bg-white border border-indigo-200 rounded-3xl p-8 shadow-md hover:shadow-xl transition-shadow duration-300 transform hover:scale-105 active:scale-95 cursor-pointer">
+    <h3 class="text-2xl font-semibold mb-6 flex items-center gap-3 text-indigo-800">
+      <span class="transition-transform duration-300 group-hover:rotate-12">📈</span> Performance
+    </h3>
+    <div class="grid grid-cols-2 gap-8">
+      <div class="space-y-1 flex flex-col items-center justify-center text-center p-4 rounded-xl hover:bg-indigo-50 transition-colors duration-300">
+        <p class="text-sm text-indigo-500 uppercase tracking-widest">Fulfillment Rate</p>
+        <p class="text-2xl font-bold text-indigo-600">{{ performance_metrics.fulfillment_rate|floatformat:2 }}%</p>
+      </div>
+      <div class="space-y-1 flex flex-col items-center justify-center text-center p-4 rounded-xl hover:bg-indigo-50 transition-colors duration-300">
+        <p class="text-sm text-indigo-500 uppercase tracking-widest">Inventory Accuracy</p>
+        <p class="text-2xl font-bold text-indigo-600">{{ performance_metrics.inventory_accuracy }}%</p>
+      </div>
+      <div class="space-y-1 flex flex-col items-center justify-center text-center p-4 rounded-xl hover:bg-green-50 transition-colors duration-300">
+        <p class="text-sm text-green-500 uppercase tracking-widest">Monthly Growth</p>
+        <p class="text-2xl font-bold text-green-600">+{{ performance_metrics.monthly_growth }}%</p>
+      </div>
+      <div class="space-y-1 flex flex-col items-center justify-center text-center p-4 rounded-xl hover:bg-indigo-50 transition-colors duration-300">
+        <p class="text-sm text-indigo-500 uppercase tracking-widest">Active SKUs</p>
+        <p class="text-2xl font-bold text-indigo-600">{{ performance_metrics.active_skus }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+  
+
+</main>
+  
+{% endblock %}
+
+{% block extra_scripts %}
+    <script>
+   // Helper function for gradient fill with stronger contrast
+  function createGradient(ctx, chartArea, colorStart, colorEnd) {
+    const gradient = ctx.createLinearGradient(0, chartArea.bottom, 0, chartArea.top);
+    gradient.addColorStop(0, colorStart);
+    gradient.addColorStop(1, colorEnd);
+    return gradient;
+  }
+
+  // STOCK TRENDS CHART - Enhanced line chart
+  const stockTrendCtx = document.getElementById('stockTrendChart').getContext('2d');
+const stockTrendData = {{ stock_trends|safe }};
+let currentStockTrendChart;
+
+// Helper to create gradient
+function createGradient(ctx, area, startColor, endColor) {
+  const gradient = ctx.createLinearGradient(0, area.top, 0, area.bottom);
+  gradient.addColorStop(0, startColor);
+  gradient.addColorStop(1, endColor);
+  return gradient;
+}
+
+// Function to render chart
+function renderStockTrendChart(data) {
+  if (currentStockTrendChart) currentStockTrendChart.destroy();
+
+  currentStockTrendChart = new Chart(stockTrendCtx, {
+    type: 'line',
+    data: {
+      labels: data.map(item => item.date),
+      datasets: [
+        {
+          label: 'Entries',
+          data: data.map(item => item.entries || 0),
+          borderColor: 'rgba(33, 150, 243, 1)',
+          backgroundColor: function(context) {
+            const chart = context.chart;
+            const {ctx, chartArea} = chart;
+            if (!chartArea) return null;
+            return createGradient(ctx, chartArea, 'rgba(33, 150, 243, 0.5)', 'rgba(33, 150, 243, 0)');
+          },
+          fill: true,
+          tension: 0.4,
+          pointRadius: 7,
+          pointHoverRadius: 9,
+          borderWidth: 3.5,
+          hoverBorderWidth: 5,
+          cubicInterpolationMode: 'monotone',
+          hoverBackgroundColor: 'rgba(33, 150, 243, 0.25)'
+        },
+        {
+          label: 'Exits',
+          data: data.map(item => item.exits || 0),
+          borderColor: 'rgba(244, 67, 54, 1)',
+          backgroundColor: function(context) {
+            const chart = context.chart;
+            const {ctx, chartArea} = chart;
+            if (!chartArea) return null;
+            return createGradient(ctx, chartArea, 'rgba(244, 67, 54, 0.5)', 'rgba(244, 67, 54, 0)');
+          },
+          fill: true,
+          tension: 0.4,
+          pointRadius: 7,
+          pointHoverRadius: 9,
+          borderWidth: 3.5,
+          hoverBorderWidth: 5,
+          cubicInterpolationMode: 'monotone',
+          hoverBackgroundColor: 'rgba(244, 67, 54, 0.25)'
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      interaction: {
+        mode: 'nearest',
+        axis: 'x',
+        intersect: false,
+      },
+      plugins: {
+        legend: {
+          labels: {
+            font: { size: 16, weight: '700' },
+            color: '#222',
+            padding: 24,
+            usePointStyle: true,
+          }
+        },
+        tooltip: {
+          enabled: true,
+          backgroundColor: 'rgba(0,0,0,0.85)',
+          titleFont: { weight: 'bold', size: 16 },
+          bodyFont: { size: 14 },
+          padding: 14,
+          cornerRadius: 8,
+          callbacks: {
+            label: context => `${context.dataset.label}: ${context.parsed.y}`
+          }
+        }
+      },
+      scales: {
+        x: {
+          title: {
+            display: true,
+            text: 'Date',
+            color: '#444',
+            font: { size: 14, weight: '600' }
+          },
+          ticks: {
+            color: '#444',
+            maxRotation: 45,
+            minRotation: 30,
+            font: { size: 13 }
+          },
+          grid: { display: false }
+        },
+        y: {
+          beginAtZero: true,
+          title: {
+            display: true,
+            text: 'Quantity',
+            color: '#444',
+            font: { size: 14, weight: '600' }
+          },
+          ticks: {
+            color: '#444',
+            font: { size: 13 }
+          },
+          grid: {
+            borderDash: [6, 4],
+            color: '#ccc'
+          }
+        }
+      },
+      animation: {
+        duration: 1400,
+        easing: 'easeOutQuart'
+      }
+    }
+  });
+}
+
+// Filter function
+function filterStockTrendData(days) {
+  const today = new Date();
+  const startDate = new Date(today.setDate(today.getDate() - days));
+  return stockTrendData.filter(item => {
+    const itemDate = new Date(item.date);
+    return itemDate >= startDate;
+  });
+}
+
+// Initial render
+renderStockTrendChart(filterStockTrendData(30));
+
+// Handle dropdown change
+document.getElementById('stockTrendRange').addEventListener('change', function() {
+  const days = parseInt(this.value);
+  renderStockTrendChart(filterStockTrendData(days));
+});
+
+  // TOP ARTICLES CHART - Enhanced bar chart with shadows
+  const topArticlesCtx = document.getElementById('topArticlesChart').getContext('2d');
+  const topArticlesData = {{ top_articles|safe }};
+  new Chart(topArticlesCtx, {
+    type: 'bar',
+    data: {
+      labels: topArticlesData.map(item => item.article__nom),
+      datasets: [{
+        label: 'Quantity Sold',
+        data: topArticlesData.map(item => item.total_quantity),
+        backgroundColor: 'rgba(0, 150, 136, 0.85)', // Teal for better contrast
+        borderColor: 'rgba(0, 150, 136, 1)',
+        borderWidth: 2,
+        hoverBackgroundColor: 'rgba(0, 150, 136, 1)',
+        hoverBorderColor: 'rgba(0, 105, 92, 1)',
+        maxBarThickness: 48,
+        borderRadius: 8,
+        // Chart.js doesn't support shadow natively on bars,
+        // but you can use plugins or CSS filters on the canvas element if needed
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: {
+          display: false
+        },
+        tooltip: {
+          enabled: true,
+          backgroundColor: 'rgba(0,0,0,0.85)',
+          titleFont: { weight: 'bold', size: 16 },
+          bodyFont: { size: 14 },
+          cornerRadius: 8,
+          padding: 14,
+        },
+        title: {
+          display: true,
+          text: 'Top Selling Articles',
+          font: {
+            size: 20,
+            weight: '700'
+          },
+          color: '#222',
+          padding: { top: 14, bottom: 24 }
+        }
+      },
+      scales: {
+        x: {
+          title: {
+            display: true,
+            text: 'Articles',
+            color: '#444',
+            font: { size: 14, weight: '600' }
+          },
+          ticks: {
+            color: '#444',
+            font: { size: 14, weight: '600' },
+            maxRotation: 60,
+            minRotation: 45,
+          },
+          grid: {
+            display: false,
+          }
+        },
+        y: {
+          beginAtZero: true,
+          title: {
+            display: true,
+            text: 'Quantity Sold',
+            color: '#444',
+            font: { size: 14, weight: '600' }
+          },
+          ticks: {
+            color: '#444',
+            font: { size: 14 }
+          },
+          grid: {
+            borderDash: [5, 5],
+            color: '#bbb'
+          }
+        }
+      },
+      animation: {
+        duration: 1300,
+        easing: 'easeInOutCubic'
+      }
+    }
+  });
+
+  // CATEGORY DISTRIBUTION CHART - Doughnut with stronger colors and bigger labels
+  const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+  const categoryData = {{ category_distribution|safe }};
+  const baseColors = [
+    'rgba(255, 99, 132, 0.9)',
+    'rgba(54, 162, 235, 0.9)',
+    'rgba(255, 206, 86, 0.9)',
+    'rgba(75, 192, 192, 0.9)',
+    'rgba(153, 102, 255, 0.9)',
+    'rgba(255, 159, 64, 0.9)'
+  ];
+  const bgColors = categoryData.map((_, i) => baseColors[i % baseColors.length]);
+  const hoverColors = categoryData.map((_, i) =>
+    bgColors[i].replace(/0\.9\)/, '1)')
+  );
+
+  new Chart(categoryCtx, {
+    type: 'doughnut',
+    data: {
+      labels: categoryData.map(item => item.category),
+      datasets: [{
+        data: categoryData.map(item => item.count),
+        backgroundColor: bgColors,
+        hoverBackgroundColor: hoverColors,
+        borderColor: '#fff',
+        borderWidth: 3,
+        hoverOffset: 24
+      }]
+    },
+    options: {
+      responsive: true,
+      cutout: '60%',
+      plugins: {
+        legend: {
+          position: 'right',
+          labels: {
+            color: '#222',
+            font: { size: 16, weight: '700' },
+            padding: 20,
+            usePointStyle: true,
+            pointStyle: 'circle',
+            boxWidth: 18,
+          }
+        },
+        tooltip: {
+          enabled: true,
+          backgroundColor: 'rgba(0,0,0,0.8)',
+          bodyFont: { size: 15 },
+          cornerRadius: 10,
+          padding: 14,
+          callbacks: {
+            label: context => `${context.label}: ${context.parsed} items`
+          }
+        }
+      },
+      animation: {
+        animateRotate: true,
+        animateScale: true,
+        duration: 1500,
+        easing: 'easeOutBack'
+      }
+    }
+  });
+
+  // SUPPLIER PERFORMANCE CHART - Grouped bar chart with clear titles and color distinctions
+  const supplierCtx = document.getElementById('supplierChart').getContext('2d');
+  const supplierData = {{ supplier_performance|safe }};
+  new Chart(supplierCtx, {
+    type: 'bar',
+    data: {
+      labels: supplierData.map(item => item.fournisseur__nom),
+      datasets: [
+        {
+          label: 'Orders Completed',
+          data: supplierData.map(item => item.completed_orders),
+          backgroundColor: 'rgba(75, 192, 192, 0.7)',
+          borderColor: 'rgba(75, 192, 192, 1)',
+          borderWidth: 2,
+          borderRadius: 6,
+          maxBarThickness: 40
+        },
+        {
+          label: 'On-Time Delivery Rate (%)',
+          data: supplierData.map(item => item.on_time_rate),
+          backgroundColor: 'rgba(54, 162, 235, 0.7)',
+          borderColor: 'rgba(54, 162, 235, 1)',
+          borderWidth: 2,
+          borderRadius: 6,
+          maxBarThickness: 40
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      interaction: {
+        mode: 'nearest',
+        axis: 'x',
+        intersect: false,
+      },
+      plugins: {
+        legend: {
+          position: 'top',
+          labels: {
+            font: { size: 14, weight: '600' },
+            color: '#222',
+            padding: 18,
+            usePointStyle: true,
+          }
+        },
+        title: {
+          display: true,
+          text: 'Supplier Performance Metrics',
+          font: {
+            size: 20,
+            weight: 'bold',
+          },
+          color: '#111',
+          padding: { top: 10, bottom: 25 }
+        },
+        tooltip: {
+          enabled: true,
+          backgroundColor: 'rgba(0,0,0,0.8)',
+          titleFont: { weight: 'bold', size: 14 },
+          bodyFont: { size: 13 },
+          cornerRadius: 6,
+          padding: 12,
+          callbacks: {
+            label: context => `${context.dataset.label}: ${context.parsed.y}${context.dataset.label.includes('Rate') ? '%' : ''}`
+          }
+        }
+      },
+      scales: {
+        x: {
+          title: {
+            display: true,
+            text: 'Suppliers',
+            font: { size: 14, weight: '600' },
+            color: '#555',
+          },
+          ticks: {
+            color: '#555',
+            font: { size: 13 },
+            maxRotation: 45,
+            minRotation: 30,
+          },
+          grid: {
+            display: false,
+          }
+        },
+        y: {
+          beginAtZero: true,
+          title: {
+            display: true,
+            text: 'Count / Percentage',
+            font: { size: 14, weight: '600' },
+            color: '#555',
+          },
+          ticks: {
+            color: '#555',
+            font: { size: 13 },
+          },
+          grid: {
+            borderDash: [6, 4],
+            color: '#ddd',
+          }
+        }
+      },
+      animation: {
+        duration: 1400,
+        easing: 'easeOutCubic'
+      }
+    }
+  });
+</script>
+
+{% endblock %}
+

@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Modifier l'article{% endblock %}
+{% block content%}
+    <div class="dashboard min-h-screen bg-gray-100 py-10 px-4">
+    <div class="max-w-5xl w-full mx-auto bg-white shadow-xl rounded-2xl p-10 space-y-6">
+        <h2 class="text-3xl font-semibold text-gray-800 border-b pb-4">
+            {% if article %}Modifier{% else %}Ajouter{% endif %} un Article
+        </h2>
+
+        <form method="POST" 
+              action="{% if article %}{% url 'update_article' article.id %}{% else %}{% url 'create_article' %}{% endif %}" 
+              class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {% csrf_token %}
+
+            <!-- Nom -->
+            <div>
+                <label for="nom" class="block text-sm font-medium text-gray-700">Nom</label>
+                <input type="text" id="nom" name="nom" value="{% if article %}{{ article.nom }}{% endif %}" required
+                       class="mt-1 w-full rounded-lg border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500">
+            </div>
+
+            <!-- Quantité -->
+            <div>
+                <label for="quantite" class="block text-sm font-medium text-gray-700">Quantité</label>
+                <input type="number" id="quantite" name="quantite" value="{% if article %}{{ article.quantite }}{% endif %}" required
+                       class="mt-1 w-full rounded-lg border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500">
+            </div>
+
+            <!-- Fournisseur -->
+            <div>
+                <label for="fournisseur" class="block text-sm font-medium text-gray-700">Fournisseur (ID)</label>
+                <input type="number" id="fournisseur" name="fournisseur" 
+                       value="{% if article and article.fournisseur %}{{ article.fournisseur.id }}{% endif %}" 
+                       placeholder="ID du fournisseur (facultatif)"
+                       class="mt-1 w-full rounded-lg border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500">
+            </div>
+
+            <!-- Référence -->
+            <div>
+                <label for="references" class="block text-sm font-medium text-gray-700">Référence</label>
+                <input type="text" id="references" name="references" 
+                       value="{% if article %}{{ article.references }}{% endif %}" 
+                       placeholder="Référence de l'article (facultatif)"
+                       class="mt-1 w-full rounded-lg border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500">
+            </div>
+
+            <!-- Catégorie -->
+            <div>
+                <label for="categorie" class="block text-sm font-medium text-gray-700">Catégorie</label>
+                <input type="text" id="categorie" name="categorie" 
+                       value="{% if article %}{{ article.categorie }}{% endif %}" 
+                       placeholder="Catégorie de l'article (facultatif)"
+                       class="mt-1 w-full rounded-lg border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500">
+            </div>
+
+            <!-- Prix -->
+            <div>
+                <label for="prix" class="block text-sm font-medium text-gray-700">Prix (€)</label>
+                <input type="number" id="prix" name="prix" step="0.01" 
+                       value="{% if article %}{{ article.prix }}{% endif %}" 
+                       placeholder="Prix de l'article (facultatif)"
+                       class="mt-1 w-full rounded-lg border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500">
+            </div>
+
+            <!-- Description (full width) -->
+            <div class="md:col-span-2">
+                <label for="description" class="block text-sm font-medium text-gray-700">Description</label>
+                <textarea id="description" name="description" rows="4"
+                          placeholder="Description détaillée de l'article (facultatif)"
+                          class="mt-1 w-full rounded-lg border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500">{% if article %}{{ article.description }}{% endif %}</textarea>
+            </div>
+
+            <!-- État -->
+            <div>
+                <label for="etat" class="block text-sm font-medium text-gray-700">État</label>
+                <select id="etat" name="etat"
+                        class="mt-1 w-full rounded-lg border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                    <option value="en_stock" {% if article and article.etat == 'en_stock' %}selected{% endif %}>En stock</option>
+                    <option value="hors_stock" {% if article and article.etat == 'hors_stock' %}selected{% endif %}>Hors stock</option>
+                </select>
+            </div>
+
+            <!-- Submit Button (full width) -->
+            <div class="md:col-span-2 pt-4">
+                <button type="submit"
+                        class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg shadow-md transition duration-200">
+                    {% if article %}Modifier{% else %}Ajouter{% endif %} l'Article
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

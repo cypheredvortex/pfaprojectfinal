@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Connexion - Gestion de Stock</title>
+  <style>
+    /* Reset */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #f3f4f6;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Navbar */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 60px;
+      background-color: #1f2937;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      z-index: 1000;
+    }
+
+    nav .brand {
+      font-weight: 700;
+      font-size: 1.25rem;
+      user-select: none;
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 18px;
+    }
+
+    nav ul li a {
+      color: white;
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.3s ease;
+    }
+
+    nav ul li a:hover,
+    nav ul li a:focus {
+      color: #dbeafe; /* lighter blue */
+      outline: none;
+    }
+
+    /* Main content wrapper */
+    main {
+      flex-grow: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 80px 20px 100px; /* top padding accounts for fixed navbar */
+      min-height: calc(100vh - 160px); /* navbar + footer height */
+    }
+
+    /* Login container */
+    .login-container {
+      max-width: 420px;
+      width: 100%;
+      background-color: #ffffff;
+      padding: 40px 30px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+      border: 1px solid #e5e7eb;
+      text-align: center;
+    }
+
+    .login-logo {
+      margin-bottom: 25px;
+    }
+
+    .login-logo img {
+      width: 60px;
+      height: 60px;
+    }
+
+    .login-container h2 {
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: #1f2937;
+      margin-bottom: 10px;
+    }
+
+    .login-container p {
+      font-size: 0.95rem;
+      color: #6b7280;
+      margin-bottom: 30px;
+    }
+
+    .input-group {
+      text-align: left;
+      margin-bottom: 22px;
+    }
+
+    .input-group label {
+      display: block;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 8px;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 1rem;
+      background-color: #f9fafb;
+      transition: all 0.2s ease;
+    }
+
+    .input-group input:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+      background-color: #fff;
+    }
+
+    button[type="submit"] {
+      width: 100%;
+      padding: 14px;
+      background-color: #3b82f6;
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 1rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    button[type="submit"]:hover {
+      background-color: #2563eb;
+    }
+
+    /* Footer */
+    footer {
+      background-color:  #1f2937;
+      color: #9ca3af;
+      text-align: center;
+      padding: 14px 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 -2px 8px rgba(76, 81, 191, 0.2);
+      user-select: none;
+    }
+
+    /* Responsive */
+    @media (max-width: 480px) {
+      nav {
+        padding: 0 12px;
+      }
+
+      .login-container {
+        padding: 30px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="{% url 'home_view' %}" style="text-decoration: none; color: inherit;"><strong>StockManager</strong></a>
+  </nav>
+
+  <main>
+    <div class="login-container">
+      <div class="login-logo">
+        <img src="https://img.icons8.com/color/96/000000/login-rounded-right.png" alt="Login Icon" />
+      </div>
+
+      <h2>Connexion</h2>
+      <p>Accédez à votre compte de gestion de stock.</p>
+
+      <form action="{% url 'auth_view' %}" method="POST">
+        {% csrf_token %}
+
+        <div class="input-group">
+          <label for="username">Nom d'utilisateur</label>
+          <input
+            type="text"
+            id="username"
+            name="username"
+            placeholder="Entrez votre nom d'utilisateur"
+            required
+          />
+        </div>
+
+        <div class="input-group">
+          <label for="password">Mot de passe</label>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Entrez votre mot de passe"
+            required
+          />
+        </div>
+
+        <button type="submit">Se connecter</button>
+      </form>
+    </div>
+  </main>
+
+  <footer>
+    &copy; 2025 StockGestion. Tous droits réservés.
+  </footer>
+</body>
+</html>

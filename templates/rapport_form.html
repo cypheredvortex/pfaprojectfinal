@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Modifier un Rapport{% endblock %}
+
+{% block content %}
+<div class="dashboard min-h-screen bg-gray-100 py-10 px-4">
+    <div class="max-w-5xl w-full mx-auto bg-white shadow-xl rounded-2xl p-10 space-y-6">
+        <h2 class="text-3xl font-semibold text-gray-800 border-b pb-4">Modifier un Rapport</h2>
+
+        <form method="POST" action="{% url 'update_rapport' rapport.id %}" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {% csrf_token %}
+
+            <!-- Stock ID Dropdown -->
+            <div class="md:col-span-2">
+                <label for="stockId" class="block text-sm font-medium text-gray-700 mb-1">Stock</label>
+                <select id="stockId" name="stock" required
+                        class="w-full rounded-lg border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                    <option value="">-- Sélectionner un stock --</option>
+                    {% for s in stocks %}
+                        <option value="{{ s.id }}" {% if s.id == rapport.stock.id %}selected{% endif %}>
+                            {{ s.article.nom }} ({{ s.type|capfirst }}, {{ s.etatStock|capfirst }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Display Type and Etat of selected stock -->
+            {% if rapport.stock %}
+                <div class="md:col-span-2 text-gray-600 space-y-1">
+                    <p><strong>Type de Mouvement:</strong> {{ rapport.stock.get_type_display }}</p>
+                    <p><strong>État du Stock:</strong> {{ rapport.stock.get_etatStock_display }}</p>
+                </div>
+            {% endif %}
+
+            <!-- Date -->
+            <div>
+                <label for="dateRapport" class="block text-sm font-medium text-gray-700">Date</label>
+                <input type="date" id="dateRapport" name="dateRapport" value="{{ rapport.dateRapport|date:'Y-m-d' }}" required
+                       class="mt-1 w-full rounded-lg border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500">
+            </div>
+
+            <!-- Vente -->
+            <div>
+                <label for="vente" class="block text-sm font-medium text-gray-700">Vente</label>
+                <input type="text" id="vente" name="vente" value="{{ rapport.vente }}" required
+                       class="mt-1 w-full rounded-lg border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500">
+            </div>
+
+            <!-- Approvisionnement -->
+            <div>
+                <label for="approvisionnement" class="block text-sm font-medium text-gray-700">Approvisionnement</label>
+                <input type="text" id="approvisionnement" name="approvisionnement" value="{{ rapport.approvisionnement }}" required
+                       class="mt-1 w-full rounded-lg border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500">
+            </div>
+
+            <!-- Type de Rapport -->
+            <div>
+                <label for="type_rapport" class="block text-sm font-medium text-gray-700">Type de Rapport</label>
+                <select id="type_rapport" name="type_rapport" required
+                        class="mt-1 w-full rounded-lg border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                    <option value="journalier" {% if rapport.type_rapport == 'journalier' %}selected{% endif %}>Journalier</option>
+                    <option value="hebdomadaire" {% if rapport.type_rapport == 'hebdomadaire' %}selected{% endif %}>Hebdomadaire</option>
+                    <option value="mensuel" {% if rapport.type_rapport == 'mensuel' %}selected{% endif %}>Mensuel</option>
+                </select>
+            </div>
+
+            <!-- Contenu -->
+            <div class="md:col-span-2">
+                <label for="contenu" class="block text-sm font-medium text-gray-700">Contenu</label>
+                <textarea id="contenu" name="contenu" rows="4" required
+                          class="mt-1 w-full rounded-lg border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500">{{ rapport.contenu }}</textarea>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="md:col-span-2 pt-4">
+                <button type="submit"
+                        class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg shadow-md transition duration-200">
+                    Mettre à jour le Rapport
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

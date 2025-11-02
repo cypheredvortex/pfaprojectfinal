@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Gestion des Stocks{% endblock %}</title>
+
+    <!-- Google Font & Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"/>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"/>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet"/> 
+  <link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet"/>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Global Styles */
+        body {
+            font-family: "Roboto", sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f9fafb;
+            color: #1f2937;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .dashboard {
+            display: flex;
+            width: 100%;
+            position: relative;
+        }
+
+        /* Content */
+        .content {
+            margin-left: 20px;
+            padding: 40px;
+            width: 100%;
+            background: #f3f4f6;
+        }
+
+        /* Common Components */
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .header-container h1 {
+            font-size: 2em;
+            margin: 0;
+        }
+
+        /* Form Elements */
+        input, select, button {
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 1em;
+            background: #f9fafb;
+            color: #1f2937;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        /* Table Styling */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #ffffff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        th, td {
+            padding: 18px 20px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        th {
+            background: #f1f5f9;
+            color: #1e293b;
+            font-weight: 600;
+        }
+
+        tbody tr:hover {
+            background: #f9fafb;
+        }
+
+        /* Messages */
+        .messages {
+            list-style: none;
+            padding: 0;
+            margin-bottom: 20px;
+        }
+
+        .messages li {
+            padding: 12px 20px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+        }
+
+        .messages .success {
+            background: #10b981;
+            color: white;
+        }
+
+        .messages .error {
+            background: #ef4444;
+            color: white;
+        }
+
+        .messages .warning {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .messages .info {
+            background: #3b82f6;
+            color: white;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+
+            .content {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .dashboard {
+                flex-direction: column;
+            }
+        }
+
+        {% block extra_style %}{% endblock %}
+    </style>
+</head>
+<body>
+   <div class="dashboard">
+  <!-- Sidebar -->
+  {% if user.is_authenticated and user.profile.role == 'employe' %}
+    <!-- EMPLOYE SIDEBAR -->
+<aside class="w-72 bg-gradient-to-b from-gray-900 via-gray-800 to-gray-900 text-white flex flex-col shadow-xl">
+      <div class="p-8 text-3xl font-extrabold tracking-wide border-b border-gray-700">
+        <a href="{% url 'dashboard_view' %}"
+           class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-600 hover:from-purple-600 hover:to-blue-400 transition duration-500 ease-in-out">
+          Gestion des Stocks
+        </a>
+      </div>
+      <nav class="flex-1 px-6 py-8 space-y-4 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-gray-900">
+        <a href="{% url 'dashboard_view' %}"
+           class="flex items-center px-5 py-3 rounded-lg text-gray-300 hover:text-white hover:bg-gradient-to-r hover:from-blue-500 hover:to-purple-600 transition duration-300 group">
+          <i class="fas fa-tachometer-alt mr-4 text-lg group-hover:scale-110 transform transition-transform duration-300"></i>
+          Dashboard
+          <span class="ml-auto bg-blue-600 text-xs font-semibold px-2 py-0.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">Nouveau</span>
+        </a>
+        <a href="{% url 'list_stocks' %}"
+           class="flex items-center px-5 py-3 rounded-lg text-gray-300 hover:text-white hover:bg-gradient-to-r hover:from-blue-500 hover:to-purple-600 transition duration-300 group">
+          <i class="fas fa-box mr-4 text-lg group-hover:scale-110 transform transition-transform duration-300"></i>
+          Stocks
+        </a>
+        <a href="{% url 'list_articles' %}"
+           class="flex items-center px-5 py-3 rounded-lg text-gray-300 hover:text-white hover:bg-gradient-to-r hover:from-blue-500 hover:to-purple-600 transition duration-300 group">
+          <i class="fas fa-file-alt mr-4 text-lg group-hover:scale-110 transform transition-transform duration-300"></i>
+          Articles
+        </a>
+        <a href="{% url 'get_commands' %}"
+           class="flex items-center px-5 py-3 rounded-lg text-gray-300 hover:text-white hover:bg-gradient-to-r hover:from-blue-500 hover:to-purple-600 transition duration-300 group">
+          <i class="fas fa-chart-line mr-4 text-lg group-hover:scale-110 transform transition-transform duration-300"></i>
+          Commandes
+        </a>
+        <a href="{% url 'logout_view' %}"
+           class="flex items-center px-5 py-3 mt-auto mb-4 rounded-lg bg-red-700 text-red-300 hover:text-white hover:bg-red-600 transition duration-300 group shadow-lg hover:shadow-red-600">
+          <i class="fas fa-sign-out-alt mr-4 text-lg group-hover:scale-110 transform transition-transform duration-300"></i>
+          Se Déconnecter
+        </a>
+      </nav>
+    </aside>
+
+  {% elif user.is_authenticated and user.profile.role == 'stock_manager' %}
+    <!-- STOCK MANAGER SIDEBAR -->
+    <aside class="w-72 bg-gradient-to-b from-gray-900 via-gray-800 to-gray-900 text-white flex flex-col shadow-xl">
+      <div class="p-8 text-3xl font-extrabold tracking-wide border-b border-gray-700">
+        <a href="{% url 'dashboard_view' %}"
+           class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-600 hover:from-purple-600 hover:to-blue-400 transition duration-500 ease-in-out">
+          Gestion des Stocks
+        </a>
+      </div>
+      <nav class="flex-1 px-6 py-8 space-y-4 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-gray-900">
+        <a href="{% url 'dashboard_view' %}"
+           class="flex items-center px-5 py-3 rounded-lg text-gray-300 hover:text-white hover:bg-gradient-to-r hover:from-blue-500 hover:to-purple-600 transition duration-300 group">
+          <i class="fas fa-tachometer-alt mr-4 text-lg group-hover:scale-110 transform transition-transform duration-300"></i>
+          Dashboard
+          <span class="ml-auto bg-blue-600 text-xs font-semibold px-2 py-0.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">Nouveau</span>
+        </a>
+        <a href="{% url 'get_stocks' %}"
+           class="flex items-center px-5 py-3 rounded-lg text-gray-300 hover:text-white hover:bg-gradient-to-r hover:from-blue-500 hover:to-purple-600 transition duration-300 group">
+          <i class="fas fa-box mr-4 text-lg group-hover:scale-110 transform transition-transform duration-300"></i>
+          Stocks
+        </a>
+        <a href="{% url 'get_articles' %}"
+           class="flex items-center px-5 py-3 rounded-lg text-gray-300 hover:text-white hover:bg-gradient-to-r hover:from-blue-500 hover:to-purple-600 transition duration-300 group">
+          <i class="fas fa-file-alt mr-4 text-lg group-hover:scale-110 transform transition-transform duration-300"></i>
+          Articles
+        </a>
+        <a href="{% url 'get_rapports' %}"
+           class="flex items-center px-5 py-3 rounded-lg text-gray-300 hover:text-white hover:bg-gradient-to-r hover:from-blue-500 hover:to-purple-600 transition duration-300 group">
+          <i class="fas fa-chart-line mr-4 text-lg group-hover:scale-110 transform transition-transform duration-300"></i>
+          Rapports
+        </a>
+        <a href="{% url 'get_commands' %}"
+           class="flex items-center px-5 py-3 rounded-lg text-gray-300 hover:text-white hover:bg-gradient-to-r hover:from-blue-500 hover:to-purple-600 transition duration-300 group">
+          <i class="fas fa-chart-line mr-4 text-lg group-hover:scale-110 transform transition-transform duration-300"></i>
+          Commandes
+        </a>
+        <a href="{% url 'gethistorique_view' %}"
+           class="flex items-center px-5 py-3 rounded-lg text-gray-300 hover:text-white hover:bg-gradient-to-r hover:from-blue-500 hover:to-purple-600 transition duration-300 group">
+          <i class="fas fa-history mr-4 text-lg group-hover:scale-110 transform transition-transform duration-300"></i>
+          Historique
+        </a>
+        <a href="{% url 'logout_view' %}"
+           class="flex items-center px-5 py-3 mt-auto mb-4 rounded-lg bg-red-700 text-red-300 hover:text-white hover:bg-red-600 transition duration-300 group shadow-lg hover:shadow-red-600">
+          <i class="fas fa-sign-out-alt mr-4 text-lg group-hover:scale-110 transform transition-transform duration-300"></i>
+          Se Déconnecter
+        </a>
+      </nav>
+    </aside>
+  {% endif %}
+
+  <!-- Main Content -->
+  <main class="content">
+    {% if messages %}
+      <ul class="messages">
+        {% for message in messages %}
+          <li{% if message.tags %} class="{{ message.tags }}"{% endif %}>{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    {% block content %}
+    {% endblock %}
+  </main>
+</div>
+
+
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

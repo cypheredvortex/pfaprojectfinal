@@ -1,0 +1,295 @@
+{% extends 'base.html' %}
+
+{% block title %}Gérer les Rapports{% endblock %}
+
+{% block extra_style %}
+    .search-container {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 30px;
+        background: #ffffff;
+        padding: 15px 20px;
+        border-radius: 12px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    #search-bar {
+        flex: 1;
+        padding: 12px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        font-size: 1em;
+        background: #f9fafb;
+        color: #1f2937;
+    }
+
+    #add-rapport-btn {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: #1abc9c;
+        color: white;
+        padding: 12px 24px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: 0.3s ease;
+        font-size: 1.1em;
+        border: none;
+    }
+
+    #add-rapport-btn:hover {
+        background: #16a085;
+    }
+
+    #overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 999;
+    }
+
+    #rapportModal {
+        display: none;
+        background: #fff;
+        padding: 30px;
+        border-radius: 12px;
+        width: 600px;
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        z-index: 1000;
+        animation: fadeIn 0.3s ease-out;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: scale(0.95);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    .rapport-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .rapport-table th, .rapport-table td {
+        padding: 12px;
+        text-align: left;
+        border-bottom: 1px solid #f1f1f1;
+    }
+
+    .rapport-table th {
+        background-color: #f9fafb;
+        color: #374151;
+        font-weight: 600;
+    }
+
+    .rapport-table td i {
+        margin-right: 5px;
+        cursor: pointer;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+        margin-top: 20px;
+    }
+
+    .form-grid input, .form-grid select, .form-grid textarea {
+        width: 100%;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid #d1d5db;
+        font-size: 1em;
+    }
+
+    .btn-submit {
+        margin-top: 20px;
+        background: #1abc9c;
+        color: white;
+        padding: 12px 24px;
+        border-radius: 8px;
+        cursor: pointer;
+        border: none;
+        font-size: 1em;
+    }
+
+    .btn-submit:hover {
+        background: #16a085;
+    }
+{% endblock %}
+
+{% block content %}
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6">
+    <h1 class="text-3xl font-extrabold text-gray-900 mb-4 sm:mb-0">Gérer les Rapports</h1>
+    <button onclick="toggleModal()" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-md shadow-md transition focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+      Ajouter un Rapport
+    </button>
+  </div>
+
+  <!-- Search -->
+  <div class="mb-6">
+    <input
+      type="text"
+      id="search-bar"
+      onkeyup="filterTable()"
+      placeholder="Rechercher dans les rapports..."
+      class="w-full sm:w-1/2 px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+    />
+  </div>
+
+  <!-- Table -->
+  <div class="overflow-x-auto bg-white rounded-lg shadow">
+    <table class="min-w-full divide-y divide-gray-200" id="rapportTable">
+      <thead class="bg-gray-100 text-sm text-gray-700 uppercase font-semibold">
+        <tr>
+          <th class="px-3 py-2">ID</th>
+          <th class="px-3 py-2">Article</th>
+          <th class="px-3 py-2">Réf</th>
+          <th class="px-3 py-2">Catégorie</th>
+          <th class="px-3 py-2">Stock</th>
+          <th class="px-3 py-2">Date</th>
+          <th class="px-3 py-2">Mouv.</th>
+          <th class="px-3 py-2">État</th>
+          <th class="px-3 py-2">Vente</th>
+          <th class="px-3 py-2">Appro.</th>
+          <th class="px-3 py-2">Type</th>
+          <th class="px-3 py-2">Contenu</th>
+          <th class="px-3 py-2">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-200 text-sm">
+        {% for rapport in rapports %}
+        <tr>
+          <td class="px-3 py-2">{{ rapport.id }}</td>
+          <td class="px-3 py-2">{{ rapport.stock.article.nom }}</td>
+          <td class="px-3 py-2">{{ rapport.stock.article.references }}</td>
+          <td class="px-3 py-2">{{ rapport.stock.article.categorie }}</td>
+          <td class="px-3 py-2">{{ rapport.stock.quantiteDisponible }}</td>
+          <td class="px-3 py-2">{{ rapport.dateRapport }}</td>
+          <td class="px-3 py-2">{{ rapport.stock.type }}</td>
+          <td class="px-3 py-2">{{ rapport.stock.etatStock }}</td>
+          <td class="px-3 py-2">{{ rapport.vente }}</td>
+          <td class="px-3 py-2">{{ rapport.approvisionnement }}</td>
+          <td class="px-3 py-2">{{ rapport.type_rapport }}</td>
+          <td class="px-3 py-2 truncate">{{ rapport.contenu }}</td>
+          <td class="px-3 py-2 space-x-2 text-center">
+            <a href="{% url 'update_rapport_view' rapport.id %}" title="Modifier">
+              <i class="fas fa-edit text-blue-500 hover:text-blue-700"></i>
+            </a>
+            <form method="POST" action="{% url 'delete_rapport' rapport.id %}" class="inline delete-form">
+              {% csrf_token %}
+              <button type="submit" onclick="return confirm('Supprimer ce rapport ?');" class="text-red-500 hover:text-red-700">
+                <i class="fas fa-trash"></i>
+              </button>
+            </form>
+            <a href="{% url 'rapport_pdf' %}" title="Télécharger">
+              <i class="fas fa-download text-green-500 hover:text-green-700"></i>
+            </a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="13" class="text-center py-4 text-gray-500">Aucun rapport disponible.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal Overlay -->
+<div
+  id="overlay"
+  class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden"
+>
+  <div id="rapportModal" class="bg-white rounded-lg shadow-xl w-full max-w-2xl p-8 relative">
+    <button onclick="toggleModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-700">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+      </svg>
+    </button>
+
+    <h3 class="text-xl font-semibold mb-4">Ajouter un Rapport</h3>
+    <form method="POST" action="{% url 'create_rapport' %}" class="grid grid-cols-1 gap-4">
+      {% csrf_token %}
+
+      <div>
+        <label class="block mb-1 text-sm font-medium text-gray-700">Stock</label>
+        <select name="stock" required class="w-full p-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500">
+          <option value="">Sélectionner un stock</option>
+          {% for stock in stocks %}
+          <option value="{{ stock.id }}">Stock {{ stock.id }} - {{ stock.article.nom }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <input type="date" name="dateRapport" required class="p-2 border border-gray-300 rounded-md">
+        <input type="text" name="vente" placeholder="Vente" required class="p-2 border border-gray-300 rounded-md">
+        <input type="text" name="approvisionnement" placeholder="Approvisionnement" required class="p-2 border border-gray-300 rounded-md">
+        <select name="type_rapport" required class="p-2 border border-gray-300 rounded-md">
+          <option value="">Type de Rapport</option>
+          <option value="journalier">Journalier</option>
+          <option value="hebdomadaire">Hebdomadaire</option>
+          <option value="mensuel">Mensuel</option>
+        </select>
+      </div>
+
+      <textarea name="contenu" rows="4" placeholder="Contenu du Rapport" required class="p-2 border border-gray-300 rounded-md"></textarea>
+
+      <button type="submit" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-md shadow-md">
+        Ajouter
+      </button>
+    </form>
+  </div>
+</div>
+
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    function toggleModal() {
+        const overlay = document.getElementById("overlay");
+        const modal = document.getElementById("rapportModal");
+        const isOpen = overlay.style.display === "flex";
+        overlay.style.display = isOpen ? "none" : "flex";
+        modal.style.display = isOpen ? "none" : "block";
+    }
+
+    document.getElementById("overlay").addEventListener("click", function (e) {
+        if (e.target === this) {
+            toggleModal();
+        }
+    });
+
+    function filterTable() {
+        const input = document.getElementById("search-bar").value.toLowerCase();
+        const rows = document.querySelectorAll("#rapportTable tbody tr");
+        rows.forEach(row => {
+            const text = row.innerText.toLowerCase();
+            row.style.display = text.includes(input) ? "" : "none";
+        });
+    }
+</script>
+{% endblock %}

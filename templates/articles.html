@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+{% block title %}Gérer les Stocks{% endblock %}
+
+{% block extra_style %}
+<style>
+    .actions-cell {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 100%;
+    }
+
+    .actions-cell form,
+    .actions-cell a {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6">
+    <h1 class="text-3xl font-extrabold text-gray-900 mb-4 sm:mb-0">Gestion des Articles</h1>
+    <button id="add-stock-btn" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-md shadow-md transition">
+      Ajouter un Nouvel Article
+    </button>
+  </div>
+
+  <div class="mb-6">
+    <input
+      type="text"
+      id="search-bar"
+      onkeyup="filterTable()"
+      placeholder="Rechercher dans les articles..."
+      class="w-full sm:w-1/2 px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+    />
+  </div>
+
+  <!-- Modal Overlay -->
+  <div id="overlay" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+    <div id="add-stock-form" class="bg-white rounded-lg shadow-xl w-full max-w-2xl p-8 relative">
+      <button id="close-modal" class="absolute top-4 right-4 text-gray-400 hover:text-gray-700">
+        <i class="fas fa-times text-xl"></i>
+      </button>
+
+      <form method="post" action="{% url 'create_article' %}" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {% csrf_token %}
+        <div>
+          <label for="nom" class="block text-sm font-medium text-gray-700 mb-1">Nom</label>
+          <input type="text" id="nom" name="nom" required class="w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-indigo-500 focus:border-indigo-500"/>
+        </div>
+
+        <div>
+          <label for="quantite" class="block text-sm font-medium text-gray-700 mb-1">Quantité</label>
+          <input type="number" id="quantite" name="quantite" required class="w-full border border-gray-300 rounded-md shadow-sm p-2"/>
+        </div>
+
+        <div>
+          <label for="references" class="block text-sm font-medium text-gray-700 mb-1">Référence</label>
+          <input type="text" id="references" name="references" class="w-full border border-gray-300 rounded-md shadow-sm p-2"/>
+        </div>
+
+        <div>
+          <label for="categorie" class="block text-sm font-medium text-gray-700 mb-1">Catégorie</label>
+          <input type="text" id="categorie" name="categorie" class="w-full border border-gray-300 rounded-md shadow-sm p-2"/>
+        </div>
+
+        <div>
+          <label for="prix" class="block text-sm font-medium text-gray-700 mb-1">Prix (€)</label>
+          <input type="number" id="prix" name="prix" step="0.01" class="w-full border border-gray-300 rounded-md shadow-sm p-2"/>
+        </div>
+
+        <div>
+          <label for="etat" class="block text-sm font-medium text-gray-700 mb-1">État</label>
+          <select id="etat" name="etat" class="w-full border border-gray-300 rounded-md shadow-sm p-2">
+            <option value="en_stock">En stock</option>
+            <option value="hors_stock">Hors stock</option>
+          </select>
+        </div>
+
+        <div class="sm:col-span-2">
+          <label for="description" class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+          <textarea id="description" name="description" rows="3" class="w-full border border-gray-300 rounded-md shadow-sm p-2"></textarea>
+        </div>
+
+        <div class="sm:col-span-2">
+          <label for="date_ajout" class="block text-sm font-medium text-gray-700 mb-1">Date d'ajout</label>
+          <input type="date" id="date_ajout" name="date_ajout" class="w-full border border-gray-300 rounded-md shadow-sm p-2"/>
+        </div>
+
+        <div class="sm:col-span-2">
+          <button type="submit" class="w-full mt-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-md shadow-md">
+            Ajouter
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="bg-white shadow-md rounded-lg overflow-x-auto border border-gray-200">
+    <h3 class="text-xl font-semibold text-gray-800 p-4 border-b">Liste des Articles</h3>
+    <table id="articles-table" class="min-w-full table-auto text-sm text-left">
+      <thead class="bg-gray-100 text-gray-700 font-semibold">
+        <tr>
+          <th class="px-4 py-2">Nom</th>
+          <th class="px-4 py-2">Référence</th>
+          <th class="px-4 py-2">Catégorie</th>
+          <th class="px-4 py-2">Prix (€)</th>
+          <th class="px-4 py-2">Quantité</th>
+          <th class="px-4 py-2">État</th>
+          <th class="px-4 py-2">Date d'ajout</th>
+          <th class="px-4 py-2">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-200">
+        {% for article in articles %}
+        <tr>
+          <td class="px-4 py-2">{{ article.nom }}</td>
+          <td class="px-4 py-2">{{ article.references|default:"-" }}</td>
+          <td class="px-4 py-2">{{ article.categorie|default:"-" }}</td>
+          <td class="px-4 py-2">{{ article.prix|default:"-" }}</td>
+          <td class="px-4 py-2">{{ article.quantite }}</td>
+          <td class="px-4 py-2">{{ article.get_etat_display }}</td>
+          <td class="px-4 py-2">{{ article.date_ajout }}</td>
+          <td class="px-4 py-2">
+            <div class="actions-cell">
+              <a href="{% url 'update_article_view' article.id %}" class="text-indigo-600 hover:text-indigo-900">
+                <i class="fas fa-edit"></i>
+              </a>
+
+              <form action="{% url 'delete_article' article.id %}" method="POST" onsubmit="return confirm('Supprimer cet article ?');">
+                {% csrf_token %}
+                <button type="submit" class="text-red-600 hover:text-red-900 bg-transparent transition">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </form>
+
+              {% if article.id in article_commande_map %}
+              <form action="{% url 'cancel_commande' article.id %}" method="POST" onsubmit="return confirm('Annuler la commande en cours pour cet article ?');">
+                {% csrf_token %}
+                <button type="submit" class="bg-yellow-100 hover:bg-yellow-200 text-yellow-600 hover:text-yellow-800 rounded-full p-2 shadow-sm transition" title="Annuler la commande">
+                  <i class="fas fa-times-circle"></i>
+                </button>
+              </form>
+              {% else %}
+              <form action="{% url 'order_article' article.id %}" method="POST" onsubmit="return confirm('Commande effectuée avec succès');">
+                {% csrf_token %}
+                <button type="submit" class="bg-green-100 hover:bg-red-200 text-green-600 hover:text-green-800 rounded-full p-2 shadow-sm transition" title="Commander l'article">
+                  <i class="fas fa-shopping-cart"></i>
+                </button>
+              </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="8" class="text-center py-4 text-gray-500">Aucun article disponible.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.getElementById('add-stock-btn').addEventListener('click', function () {
+        var form = document.getElementById('add-stock-form');
+        var overlay = document.getElementById('overlay');
+        form.style.display = 'block';
+        overlay.style.display = 'flex';
+    });
+
+    document.getElementById('overlay').addEventListener('click', function (e) {
+        if (e.target === this) {
+            document.getElementById('add-stock-form').style.display = 'none';
+            this.style.display = 'none';
+        }
+    });
+
+    function filterTable() {
+        const input = document.getElementById("search-bar").value.toLowerCase();
+        const rows = document.querySelectorAll("#articles-table tbody tr");
+        rows.forEach(row => {
+            const text = row.innerText.toLowerCase();
+            row.style.display = text.includes(input) ? "" : "none";
+        });
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,395 @@
+{% extends 'base.html' %}
+{% load static %}
+ 
+{% block extra_style %}
+<style>
+  .card {
+    @apply bg-white dark:bg-gray-900 shadow-lg rounded-2xl p-6 border border-gray-200 dark:border-gray-700 transition-all duration-300 ease-in-out hover:shadow-2xl hover:-translate-y-1;
+  }
+  .card h4, .card h3 {
+    @apply tracking-wide text-gray-600 dark:text-gray-300;
+  }
+  table {
+    @apply w-full text-sm text-left text-gray-700 dark:text-gray-300;
+  }
+  thead {
+    @apply bg-gray-100 dark:bg-gray-800;
+  }
+  thead th {
+    @apply px-4 py-3 font-semibold uppercase tracking-wider;
+  }
+  tbody tr:nth-child(even) {
+    @apply bg-gray-50 dark:bg-gray-900;
+  }
+  tbody td {
+    @apply px-4 py-2;
+  }
+  #revenueChart,
+  #stockMovementChart {
+  display: block; /* prevents inline default */
+  max-height: 400px; /* equals h-72: 18rem * 16px */
+  height: 400px;
+  width: 100% !important; /* force full width */
+}
+</style>
+
+{% endblock %}
+{% block content %}
+  <div class="dashboard px-4 sm:px-6 lg:px-8 py-6 bg-gray-50 dark:bg-gray-950 min-h-screen">
+  <main class="content space-y-10">
+    <!-- Metrics Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="card">
+        <h4>Total Revenue</h4>
+        <p class="text-3xl font-bold text-green-600">${{ total_revenue|floatformat:2  }}</p>
+      </div>
+      <div class="card">
+        <h4>Total Orders</h4>
+        <p class="text-3xl font-bold text-blue-600">{{ total_orders }}</p>
+      </div>
+      <div class="card">
+        <h4>Avg Order Value</h4>
+        <p class="text-3xl font-bold text-purple-600">${{ average_order_value }}</p>
+      </div>
+      <div class="card">
+        <h4>Total Stock Qty</h4>
+        <p class="text-3xl font-bold text-yellow-600">{{ total_stock_qty }}</p>
+      </div>
+    </div>
+
+    <!-- Charts Section -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 px-4 py-6">
+
+  <div class="bg-white rounded-xl shadow-lg p-6 flex flex-col">
+    <div class="flex items-center justify-between mb-6">
+      <h3 class="text-2xl font-bold flex items-center gap-3 text-indigo-700">
+        <span class="text-3xl">📊</span> Monthly Revenue
+      </h3>
+      <select id="revenueTimeline" 
+              class="border border-indigo-300 rounded-md bg-indigo-50 text-indigo-700 text-sm font-semibold 
+                     py-1.5 px-3 hover:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-400
+                     transition duration-200 ease-in-out cursor-pointer">
+        <option value="day">Per Day</option>
+        <option value="week">Per Week</option>
+        <option value="month" selected>Per Month</option>
+        <option value="year">Per Year</option>
+      </select>
+    </div>
+    <canvas id="revenueChart" class="w-full h-72 rounded-md"></canvas>
+  </div>
+
+  <div class="bg-white rounded-xl shadow-lg p-6 flex flex-col">
+    <div class="flex items-center justify-between mb-6">
+      <h3 class="text-2xl font-bold flex items-center gap-3 text-green-700">
+        <span class="text-3xl">📈</span> Stock Movement
+      </h3>
+      <select id="stockTimeline" 
+              class="border border-green-300 rounded-md bg-green-50 text-green-700 text-sm font-semibold 
+                     py-1.5 px-3 hover:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-400
+                     transition duration-200 ease-in-out cursor-pointer">
+        <option value="day">Per Day</option>
+        <option value="week">Per Week</option>
+        <option value="month" selected>Per Month</option>
+        <option value="year">Per Year</option>
+      </select>
+    </div>
+    <canvas id="stockMovementChart" class="w-full h-72 rounded-md"></canvas>
+  </div>
+</div>
+
+
+    <!-- Top Articles & Growth -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="card">
+        <h3 class="text-xl font-semibold mb-4">🔥 Top Selling Articles</h3>
+        <ul class="space-y-3">
+          {% for article in articles_data %}
+          <li class="flex justify-between items-center border-b pb-1">
+            <span>{{ article.nom }}</span>
+            <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-lg font-medium">{{ article.demand }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div class="card">
+        <h3 class="text-xl font-semibold mb-4">📈 Growth Potential</h3>
+        <ul class="space-y-3">
+          {% for g in growth_potential_data %}
+          <li class="flex justify-between items-center border-b pb-1">
+            <span>{{ g.article }}</span>
+            <span class="text-green-600 font-semibold">+{{ g.growth|floatformat:2 }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+
+    <!-- Financial Summary -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="card">
+        <h4>Total Purchase Cost</h4>
+        <p class="text-2xl font-semibold text-red-500">${{ total_purchase_cost }}</p>
+      </div>
+      <div class="card">
+        <h4>Profit</h4>
+        <p class="text-2xl font-semibold text-green-600">${{ profit }}</p>
+      </div>
+      <div class="card">
+        <h4>Low Stock Value</h4>
+        <p class="text-2xl font-semibold text-yellow-600">${{ low_stock_value|floatformat:2  }}</p>
+      </div>
+    </div>
+
+    <!-- Supplier Spend Table -->
+    <div>
+      <h3 class="text-xl font-semibold mb-4">💼 Supplier Spend</h3>
+      <div class="card overflow-auto">
+        <table>
+          <thead>
+            <tr>
+              <th>Supplier</th>
+              <th>Total Spend</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in supplier_spend %}
+            <tr>
+              <td>{{ s.fournisseur__nom }}</td>
+              <td>${{ s.total_spend|floatformat:2  }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Cost Per Article Table -->
+    <div>
+      <h3 class="text-xl font-semibold mb-4">🧾 Cost per Article</h3>
+      <div class="card overflow-auto">
+        <table>
+          <thead>
+            <tr>
+              <th>Article</th>
+              <th>Avg</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in cost_per_article %}
+            <tr>
+              <td>{{ c.article__nom }}</td>
+              <td>${{ c.avg_cost|floatformat:2 }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+  {% endblock %}
+
+  {% block extra_scripts %}
+  <!-- Chart.js Scripts -->
+  <script>
+  const revenueDataSets = JSON.parse('{{ revenue_data_sets|escapejs }}');
+  const stockDataSets = JSON.parse('{{ stock_data_sets|escapejs }}');
+
+  let revenueTimeline = 'month';
+  let stockTimeline = 'month';
+
+  // Format currency for tooltip and axis
+  const currencyFormatter = new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: 2,
+  });
+
+  // Revenue Chart (Line)
+  const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+  let revenueChart = new Chart(revenueCtx, {
+    type: 'line',
+    data: {
+      labels: revenueDataSets[revenueTimeline].labels,
+      datasets: [{
+        label: 'Monthly Revenue',
+        data: revenueDataSets[revenueTimeline].values,
+        borderColor: '#3b82f6',  // Tailwind blue-500
+        backgroundColor: 'rgba(59, 130, 246, 0.3)',
+        fill: true,
+        tension: 0.4,
+        pointRadius: 5,
+        pointHoverRadius: 7,
+        pointBackgroundColor: '#2563eb',  // darker blue
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,  // Added this line
+      animation: {
+        duration: 800,
+        easing: 'easeOutQuart',
+      },
+      plugins: {
+        title: {
+          display: true,
+          text: 'Revenue Over Time',
+          font: {
+            size: 18,
+            weight: 'bold',
+          },
+        },
+        subtitle: {
+          display: true,
+          text: `Showing revenue aggregated ${revenueTimeline}`,
+          font: {
+            size: 14,
+            style: 'italic',
+          },
+          padding: {bottom: 10},
+        },
+        tooltip: {
+          callbacks: {
+            label: context => `Revenue: ${currencyFormatter.format(context.parsed.y)}`
+          }
+        },
+        legend: {
+          display: true,
+          labels: {
+            font: {size: 14}
+          }
+        },
+      },
+      scales: {
+        x: {
+          title: {
+            display: true,
+            text: 'Period',
+            font: {size: 14, weight: 'bold'},
+          },
+          grid: {display: false}
+        },
+        y: {
+          beginAtZero: true,
+          title: {
+            display: true,
+            text: 'Revenue (USD)',
+            font: {size: 14, weight: 'bold'},
+          },
+          grid: {
+            color: '#e5e7eb', // Tailwind gray-200
+            borderDash: [5, 5],
+          },
+          ticks: {
+            callback: value => currencyFormatter.format(value),
+          }
+        }
+      }
+    }
+  });
+
+  // Stock Movement Chart (Bar)
+  const stockCtx = document.getElementById('stockMovementChart').getContext('2d');
+  let stockChart = new Chart(stockCtx, {
+    type: 'bar',
+    data: {
+      labels: stockDataSets[stockTimeline].labels,
+      datasets: [
+        {
+          label: 'Stock Entries',
+          data: stockDataSets[stockTimeline].entries,
+          backgroundColor: 'rgba(34, 197, 94, 0.7)',  // Tailwind green-500
+          borderColor: 'rgba(22, 163, 74, 1)',       // Tailwind green-700
+          borderWidth: 1,
+          hoverBackgroundColor: 'rgba(22, 163, 74, 0.9)',
+          hoverBorderColor: 'rgba(21, 128, 61, 1)'
+        },
+        {
+          label: 'Stock Exits',
+          data: stockDataSets[stockTimeline].exits,
+          backgroundColor: 'rgba(239, 68, 68, 0.7)', // Tailwind red-500
+          borderColor: 'rgba(220, 38, 38, 1)',       // Tailwind red-700
+          borderWidth: 1,
+          hoverBackgroundColor: 'rgba(220, 38, 38, 0.9)',
+          hoverBorderColor: 'rgba(185, 28, 28, 1)'
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,  // Added this line
+      animation: {
+        duration: 800,
+        easing: 'easeOutQuart',
+      },
+      plugins: {
+        title: {
+          display: true,
+          text: 'Stock Movement Over Time',
+          font: {size: 18, weight: 'bold'},
+        },
+        subtitle: {
+          display: true,
+          text: `Stock movements aggregated ${stockTimeline}`,
+          font: {size: 14, style: 'italic'},
+          padding: {bottom: 10},
+        },
+        tooltip: {
+          callbacks: {
+            label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y} units`
+          }
+        },
+        legend: {
+          display: true,
+          labels: {font: {size: 14}}
+        },
+      },
+      scales: {
+        x: {
+          title: {
+            display: true,
+            text: 'Period',
+            font: {size: 14, weight: 'bold'}
+          },
+          grid: {display: false}
+        },
+        y: {
+          beginAtZero: true,
+          title: {
+            display: true,
+            text: 'Quantity',
+            font: {size: 14, weight: 'bold'}
+          },
+          grid: {
+            color: '#e5e7eb',
+            borderDash: [5, 5],
+          }
+        }
+      }
+    }
+  });
+
+  // Timeline selector handlers
+  document.getElementById('revenueTimeline').addEventListener('change', e => {
+    revenueTimeline = e.target.value;
+    revenueChart.data.labels = revenueDataSets[revenueTimeline].labels;
+    revenueChart.data.datasets[0].data = revenueDataSets[revenueTimeline].values;
+    revenueChart.options.plugins.subtitle.text = `Showing revenue aggregated ${revenueTimeline}`;
+    revenueChart.update();
+  });
+
+  document.getElementById('stockTimeline').addEventListener('change', e => {
+    stockTimeline = e.target.value;
+    stockChart.data.labels = stockDataSets[stockTimeline].labels;
+    stockChart.data.datasets[0].data = stockDataSets[stockTimeline].entries;
+    stockChart.data.datasets[1].data = stockDataSets[stockTimeline].exits;
+    stockChart.options.plugins.subtitle.text = `Stock movements aggregated ${stockTimeline}`;
+    stockChart.update();
+  });
+</script>
+
+
+
+{% endblock %}
+    

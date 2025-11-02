@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}Gérer les Stocks{% endblock %}
+{% block content %}
+<div class="min-h-screen bg-gray-100 p-8">
+    <main class="max-w-3xl mx-auto bg-white shadow-xl rounded-2xl p-8">
+        <h2 class="text-2xl font-bold text-gray-800 mb-6">
+            {% if stock %}Modifier un Stock{% else %}Ajouter un Stock{% endif %}
+        </h2>
+
+        <form method="post" action="{% if stock %}{% url 'update_stock' stock.id %}{% else %}{% url 'create_stock' %}{% endif %}" class="space-y-6">
+            {% csrf_token %}
+
+            <!-- Select Article -->
+            <div>
+                <label for="article" class="block text-sm font-medium text-gray-700">Sélectionner un Article</label>
+                <input type="text" id="article" name="article"
+                       placeholder="Nom de l'article"
+                       value="{% if stock %}{{ stock.article.nom }}{% endif %}"
+                       required
+                       class="mt-1 w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+            </div>
+
+            <!-- Quantity -->
+            <div>
+                <label for="quantiteDisponible" class="block text-sm font-medium text-gray-700">Quantité Disponible</label>
+                <input type="number" id="quantiteDisponible" name="quantiteDisponible"
+                       placeholder="Quantité"
+                       value="{% if stock %}{{ stock.quantiteDisponible }}{% endif %}"
+                       required
+                       class="mt-1 w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+            </div>
+
+            <!-- Alert Threshold -->
+            <div>
+                <label for="seuilAlerte" class="block text-sm font-medium text-gray-700">Seuil d'Alerte</label>
+                <input type="number" id="seuilAlerte" name="seuilAlerte"
+                       placeholder="Seuil d'alerte"
+                       value="{% if stock %}{{ stock.seuilAlerte }}{% endif %}"
+                       required
+                       class="mt-1 w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+            </div>
+
+            <!-- Type of Stock -->
+            <div>
+                <label for="type" class="block text-sm font-medium text-gray-700">Type de Stock</label>
+                <select id="type" name="type"
+                        required
+                        class="mt-1 w-full px-4 py-2 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <option value="entree" {% if stock and stock.type == 'entree' %}selected{% endif %}>Entrée</option>
+                    <option value="sortie" {% if stock and stock.type == 'sortie' %}selected{% endif %}>Sortie</option>
+                </select>
+            </div>
+
+            <!-- Stock Status -->
+            <div>
+                <label for="etatStock" class="block text-sm font-medium text-gray-700">État du Stock</label>
+                <select id="etatStock" name="etatStock"
+                        required
+                        class="mt-1 w-full px-4 py-2 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <option value="en_alerte" {% if stock and stock.etatStock == 'en_alerte' %}selected{% endif %}>En alerte</option>
+                    <option value="hors_alerte" {% if stock and stock.etatStock == 'hors_alerte' %}selected{% endif %}>Hors alerte</option>
+                </select>
+            </div>
+
+            <!-- Date -->
+            <div>
+                <label for="date" class="block text-sm font-medium text-gray-700">Date du Mouvement</label>
+                <input type="date" id="date" name="date"
+                       value="{% if stock %}{{ stock.date|date:'Y-m-d' }}{% endif %}"
+                       required
+                       class="mt-1 w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+            </div>
+
+            <!-- Hidden user field -->
+            <input type="hidden" name="utilisateur" value="{{ request.user.id }}">
+
+            <!-- Submit Button -->
+            <div>
+                <button type="submit"
+                        class="w-full bg-blue-600 text-white font-semibold py-3 px-6 rounded-lg shadow-md hover:bg-blue-700 transition duration-300">
+                    {% if stock %}Mettre à jour{% else %}Ajouter{% endif %}
+                </button>
+            </div>
+
+            {% if error %}
+                <p class="text-red-600 font-medium text-sm mt-2">{{ error }}</p>
+            {% endif %}
+        </form>
+    </main>
+</div>
+
+{% endblock %}
